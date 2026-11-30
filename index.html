@@ -1,0 +1,1429 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Takosa Food Co. | Interactive Pixel Takoyaki Store</title>
+  <style>
+    :root {
+      --red: #d9381e;
+      --dark-red: #9e220f;
+      --yellow: #f5b82e;
+      --cream: #fdf6e7;
+      --charcoal: #1e1b18;
+      --green: #2d8a4e;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+    body { background: var(--charcoal); color: #fff; overflow-x: hidden; }
+
+    /* Top Navbar */
+    header {
+      background: linear-gradient(90deg, var(--dark-red), var(--red));
+      padding: 12px 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 3px solid var(--yellow);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand img { width: 48px; height: 48px; border-radius: 50%; object-fit: cover; border: 2px solid var(--yellow); background: #000; }
+    .brand h1 { font-size: 1.3rem; color: var(--yellow); letter-spacing: 0.5px; }
+    .brand p { font-size: 0.78rem; color: #ffe8c2; }
+
+    .header-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .btn {
+      background: var(--yellow);
+      color: var(--charcoal);
+      border: none;
+      padding: 7px 13px;
+      border-radius: 20px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.15s, background 0.15s;
+      text-decoration: none;
+      font-size: 0.82rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .btn:hover { transform: scale(1.04); background: #ffd05b; }
+    .btn-outline { background: transparent; border: 2px solid var(--yellow); color: var(--yellow); }
+    .btn-tg { background: #26a5e4; color: #fff; }
+    .btn-tg:hover { background: #3bb5f2; }
+    .btn-fb { background: #1877f2; color: #fff; }
+    .btn-fb:hover { background: #2e89ff; }
+    .btn-review { background: #fff; color: #1e1b18; border: 2px solid var(--yellow); }
+    .btn-review:hover { background: #fff4d6; }
+
+    /* Main Layout */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1fr 405px;
+      min-height: calc(100vh - 75px);
+    }
+
+    /* Left Stage */
+    .stage-area { padding: 20px; display: flex; flex-direction: column; gap: 18px; }
+
+    /* Interactive Pixel-Art Store Canvas Wrapper */
+    .sim-wrapper {
+      position: relative;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 3px solid var(--yellow);
+      background: #1a1410;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.55);
+    }
+    canvas#takosaSim {
+      width: 100%;
+      height: 430px;
+      display: block;
+      image-rendering: pixelated;
+      cursor: pointer;
+    }
+    .sim-hud-top {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      right: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      pointer-events: none;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .hud-pill {
+      background: rgba(20, 16, 13, 0.9);
+      border: 1px solid var(--yellow);
+      color: var(--yellow);
+      padding: 5px 12px;
+      border-radius: 20px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      pointer-events: auto;
+    }
+    .hud-controls {
+      display: flex;
+      gap: 6px;
+      pointer-events: auto;
+      flex-wrap: wrap;
+    }
+    .hud-btn {
+      background: rgba(217, 56, 30, 0.94);
+      color: #fff;
+      border: 1px solid var(--yellow);
+      padding: 5px 10px;
+      border-radius: 14px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .hud-btn:hover { background: #ff4a2b; }
+
+    /* Quick Cooking Cam Strip */
+    .cooking-cam {
+      display: none;
+      background: #261c16;
+      border: 2px solid var(--red);
+      border-radius: 16px;
+      padding: 14px 18px;
+      gap: 18px;
+      align-items: center;
+      animation: popIn 0.35s ease;
+    }
+    .cooking-cam.active { display: flex; }
+    .pan-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 34px);
+      gap: 8px;
+      background: #141414;
+      padding: 12px;
+      border-radius: 12px;
+      border: 3px solid #444;
+      flex-shrink: 0;
+    }
+    .tako-ball {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #f7c978, #c96a1b 70%, #7a3408);
+      animation: sizzleSpin 2s infinite ease-in-out;
+      box-shadow: 0 0 10px rgba(255, 140, 0, 0.55);
+    }
+    .tako-ball:nth-child(even) { animation-delay: 0.4s; }
+    @keyframes sizzleSpin {
+      0%, 100% { transform: rotate(0deg) scale(1); }
+      50% { transform: rotate(180deg) scale(1.08); }
+    }
+    .cooking-info h3 { color: var(--yellow); margin-bottom: 4px; font-size: 1rem; }
+    .cooking-info p { font-size: 0.88rem; color: #ddd; line-height: 1.4; }
+
+    /* Loyal Customer & Social Perks Banner */
+    .perks-bar {
+      background: #241e1a;
+      border: 1px solid #453930;
+      border-radius: 14px;
+      padding: 12px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .perks-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .loyalty-badge {
+      background: rgba(245, 184, 46, 0.16);
+      border: 1px solid var(--yellow);
+      color: var(--yellow);
+      padding: 4px 10px;
+      border-radius: 12px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+    .perks-links { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+
+    /* Menu Section */
+    .menu-section h2 { color: var(--yellow); margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+    .menu-tabs { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+    .tab {
+      background: #2f2924;
+      color: #fff;
+      border: 1px solid #4a4038;
+      padding: 6px 14px;
+      border-radius: 20px;
+      cursor: pointer;
+      font-size: 0.85rem;
+    }
+    .tab.active { background: var(--red); border-color: var(--yellow); font-weight: 700; }
+
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(235px, 1fr));
+      gap: 14px;
+    }
+    .menu-card {
+      background: #2a2420;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid #3d342e;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .menu-card img { width: 100%; height: 145px; object-fit: cover; }
+    .menu-card-body { padding: 12px; }
+    .menu-card h4 { color: var(--yellow); font-size: 1rem; margin-bottom: 4px; }
+    .menu-card p { font-size: 0.8rem; color: #ccc; margin-bottom: 10px; line-height: 1.35; }
+    .price-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+    .pill-btn {
+      background: var(--red);
+      color: #fff;
+      border: none;
+      padding: 5px 9px;
+      border-radius: 8px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .pill-btn:hover { background: #ff4a2b; }
+
+    /* Right Sidebar */
+    .sidebar {
+      background: #161311;
+      border-left: 2px solid #332b26;
+      display: flex;
+      flex-direction: column;
+      height: calc(100vh - 75px);
+      position: sticky;
+      top: 75px;
+    }
+
+    /* Order Status Tracker Dots */
+    .tracker-box {
+      padding: 15px 16px;
+      background: #211c18;
+      border-bottom: 2px solid #332b26;
+    }
+    .tracker-header { display: flex; justify-content: space-between; font-size: 0.8rem; color: var(--yellow); margin-bottom: 11px; font-weight: 700; gap: 6px; }
+    .steps {
+      display: flex;
+      justify-content: space-between;
+      position: relative;
+    }
+    .steps::before {
+      content: '';
+      position: absolute;
+      top: 12px;
+      left: 12%;
+      right: 12%;
+      height: 3px;
+      background: #443b35;
+      z-index: 0;
+    }
+    .step {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      z-index: 1;
+      width: 25%;
+      text-align: center;
+    }
+    .dot {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: #3a322d;
+      border: 3px solid #554a43;
+      margin-bottom: 6px;
+      transition: all 0.3s ease;
+    }
+    .step.active .dot {
+      background: var(--yellow);
+      border-color: #fff;
+      box-shadow: 0 0 12px var(--yellow);
+      animation: pulseDot 1.2s infinite;
+    }
+    .step.done .dot { background: var(--green); border-color: #a3f7bf; }
+    .step span { font-size: 0.72rem; color: #aaa; font-weight: 600; }
+    .step.active span, .step.done span { color: #fff; }
+
+    @keyframes pulseDot {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.18); }
+    }
+    @keyframes popIn {
+      from { transform: scale(0.9); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    .chat-header {
+      padding: 11px 16px;
+      background: #2a221d;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      border-bottom: 1px solid #3b312b;
+    }
+    .chat-header-left { display: flex; align-items: center; gap: 10px; }
+    .online-dot { width: 10px; height: 10px; background: #2ecc71; border-radius: 50%; }
+
+    .mode-bar {
+      padding: 7px 14px;
+      background: #1d1815;
+      border-bottom: 1px solid #332b26;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.76rem;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .mode-pills { display: flex; gap: 6px; }
+    .mode-btn {
+      background: #2e2621;
+      color: #ddd;
+      border: 1px solid #493d35;
+      padding: 3px 9px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 0.73rem;
+      font-weight: 600;
+    }
+    .mode-btn.active { background: var(--yellow); color: #1e1b18; border-color: var(--yellow); }
+
+    .extra-note-bar {
+      padding: 6px 12px;
+      background: #1b1714;
+      border-top: 1px solid #2e2621;
+      display: flex;
+      gap: 6px;
+    }
+    .extra-note-bar input {
+      flex: 1;
+      background: #26201c;
+      border: 1px solid #3d342e;
+      color: #eee;
+      padding: 6px 10px;
+      border-radius: 10px;
+      font-size: 0.76rem;
+      outline: none;
+    }
+
+    .chat-messages {
+      flex: 1;
+      padding: 14px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .msg {
+      max-width: 86%;
+      padding: 10px 13px;
+      border-radius: 14px;
+      font-size: 0.87rem;
+      line-height: 1.4;
+      animation: popIn 0.2s ease;
+    }
+    .msg.staff {
+      background: #2e2621;
+      border: 1px solid #4a3d35;
+      align-self: flex-start;
+      border-bottom-left-radius: 4px;
+    }
+    .msg.customer {
+      background: var(--red);
+      color: #fff;
+      align-self: flex-end;
+      border-bottom-right-radius: 4px;
+    }
+    .msg small { display: block; font-size: 0.68rem; opacity: 0.75; margin-top: 4px; }
+
+    .cart-strip {
+      background: #251f1b;
+      padding: 8px 14px;
+      border-top: 1px solid #3a302a;
+      font-size: 0.8rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .chat-input-area {
+      padding: 10px 12px 12px;
+      background: #1e1916;
+      border-top: 1px solid #3a302a;
+      display: flex;
+      gap: 8px;
+    }
+    .chat-input-area input {
+      flex: 1;
+      background: #2d2622;
+      border: 1px solid #4a3f38;
+      color: #fff;
+      padding: 10px 12px;
+      border-radius: 20px;
+      outline: none;
+    }
+
+    .sim-bar {
+      background: #111;
+      padding: 8px 16px;
+      font-size: 0.78rem;
+      display: none;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+      border-bottom: 1px solid #333;
+    }
+    .sim-bar button {
+      background: #333;
+      color: #fff;
+      border: 1px solid #555;
+      padding: 4px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.74rem;
+    }
+    .sim-bar button:hover { background: var(--green); }
+
+    @media (max-width: 980px) {
+      .main-grid { grid-template-columns: 1fr; }
+      .sidebar { height: 560px; position: static; }
+      canvas#takosaSim { height: 340px; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <img src="assets/logo.jpg" alt="Takosa Food Co. Logo" onerror="this.src='https://placehold.co/100x100/d9381e/f5b82e?text=TAKOSA'">
+    <div>
+      <h1>TAKOSA FOOD CO.</h1>
+      <p>Ipil St., Cembo, Taguig City • 09060384149 • TG: @czessh20 • Cat: Charcoal 🐈‍⬛</p>
+    </div>
+  </div>
+  <div class="header-actions">
+    <button class="btn btn-outline" id="musicBtn" onclick="toggleJpMusic()">🎵 JP Music: OFF</button>
+    <a class="btn btn-fb" href="https://www.facebook.com/TakosaFoodCo" target="_blank" rel="noopener">📘 Facebook Page</a>
+    <a class="btn btn-review" href="https://g.page/r/CSYT0oHCaJuJEAI/review" target="_blank" rel="noopener">⭐ Leave a Review</a>
+    <a class="btn btn-tg" href="https://t.me/czessh20" target="_blank" rel="noopener">💬 TG @czessh20</a>
+    <button class="btn btn-outline" onclick="toggleSimBar()">Owner Test</button>
+    <button class="btn" onclick="sendCartToChat()">Order (<span id="cartCount">0</span>)</button>
+  </div>
+</header>
+
+<div class="sim-bar" id="simBar">
+  <strong style="color:var(--yellow)">Owner Quick-Reply Simulator (@czessh20):</strong>
+  <button onclick="simulateOwnerReply('Hi! Order received by @czessh20. Total is ₱399. Sizzling your batch now! 🐙🔥', 0)">Confirm + Send Total</button>
+  <button onclick="setOrderStep(0)">Dot 1: Cooking</button>
+  <button onclick="setOrderStep(1)">Dot 2: Preparing</button>
+  <button onclick="setOrderStep(2)">Dot 3: Boxing</button>
+  <button onclick="setOrderStep(3)">Dot 4: Delivering 🛵</button>
+</div>
+
+<div class="main-grid">
+  <div class="stage-area">
+
+    <!-- Interactive 2D Pixel-Art Store World (Cook + Grill + Charcoal Cat + Customers) -->
+    <div class="sim-wrapper">
+      <div class="sim-hud-top">
+        <div class="hud-pill">🏮 TAKOSA PIXEL STORE • <span id="simStatusText">Charcoal 🐈‍⬛ roaming around • Click Charcoal or the grill!</span></div>
+        <div class="hud-controls">
+          <button class="hud-btn" onclick="callCharcoalToMe()">🐈‍⬛ Call Charcoal</button>
+          <button class="hud-btn" onclick="spawnNewCustomer()">+ Spawn Customer</button>
+          <button class="hud-btn" onclick="boostGrill()">🔥 Flip Takoyaki</button>
+        </div>
+      </div>
+      <canvas id="takosaSim" width="920" height="430" onclick="handleCanvasClick(event)"></canvas>
+    </div>
+
+    <!-- Loyal Customer & Social Links Strip -->
+    <div class="perks-bar">
+      <div class="perks-left">
+        <span class="loyalty-badge" id="loyaltyBadge">🐙 Tako Explorer • 0 Orders</span>
+        <span style="font-size:0.8rem; color:#ddd;">35pcs Party Trays & 70pcs 14" Bilao available for celebrations!</span>
+      </div>
+      <div class="perks-links">
+        <button class="pill-btn" style="background:#3a322c; border:1px solid var(--yellow); display:none;" id="reorderBtn" onclick="reorderLast()">↻ Reorder Last</button>
+        <a class="pill-btn" style="background:#1877f2; text-decoration:none;" href="https://www.facebook.com/TakosaFoodCo" target="_blank" rel="noopener">📘 Follow TakosaFoodCo</a>
+        <a class="pill-btn" style="background:#f5b82e; color:#1e1b18; text-decoration:none;" href="https://g.page/r/CSYT0oHCaJuJEAI/review" target="_blank" rel="noopener">⭐ Review on Google</a>
+      </div>
+    </div>
+
+    <!-- Live Close-Up Cooking Pan View (Unlocks when order is placed) -->
+    <div class="cooking-cam" id="cookingCam">
+      <div class="pan-grid">
+        <div class="tako-ball"></div><div class="tako-ball"></div><div class="tako-ball"></div><div class="tako-ball"></div>
+        <div class="tako-ball"></div><div class="tako-ball"></div><div class="tako-ball"></div><div class="tako-ball"></div>
+      </div>
+      <div class="cooking-info">
+        <h3>🔥 Close-Up Grill Cam: Your Takoyaki is Sizzling!</h3>
+        <p id="cookingText">Cooking your takoyaki fresh with savory batter, tender octopus bits, and toppings.</p>
+      </div>
+    </div>
+
+    <!-- Interactive Menu -->
+    <div class="menu-section">
+      <h2>
+        <span>Menu — Tap Any Size, Bond Deal, Tray, or Bilao</span>
+        <span style="font-size:0.85rem; color:#ccc;">Add-ons: Floss / Cheese / Bonito • 4pcs ₱20 • 8pcs ₱40 • 16pcs ₱50</span>
+      </h2>
+      <div class="menu-tabs">
+        <button class="tab active" onclick="filterMenu('all', this)">All Items</button>
+        <button class="tab" onclick="filterMenu('tako', this)">Takoyaki</button>
+        <button class="tab" onclick="filterMenu('combo', this)">Bond Deals & Combos</button>
+        <button class="tab" onclick="filterMenu('party', this)">🎉 Party Trays & Bilao</button>
+        <button class="tab" onclick="filterMenu('drinks', this)">Milktea & Kape</button>
+        <button class="tab" onclick="filterMenu('addons', this)">Extra Toppings</button>
+      </div>
+      <div class="menu-grid" id="menuGrid"></div>
+    </div>
+  </div>
+
+  <!-- Right Sidebar: 4-Stage Status Dots + Telegram Counter Chat -->
+  <aside class="sidebar">
+    <div class="tracker-box">
+      <div class="tracker-header">
+        <span>ORDER PROGRESS</span>
+        <span id="etaText">Waiting for order</span>
+      </div>
+      <div class="steps">
+        <div class="step" id="step0"><div class="dot"></div><span>Cooking</span></div>
+        <div class="step" id="step1"><div class="dot"></div><span>Preparing</span></div>
+        <div class="step" id="step2"><div class="dot"></div><span>Boxing</span></div>
+        <div class="step" id="step3"><div class="dot"></div><span>Delivering</span></div>
+      </div>
+    </div>
+
+    <div class="chat-header">
+      <div class="chat-header-left">
+        <div class="online-dot"></div>
+        <div>
+          <strong style="font-size:0.92rem;">Counter Chat (@czessh20)</strong>
+          <div style="font-size:0.74rem; color:#bbb;">Type order • Get total & updates</div>
+        </div>
+      </div>
+      <a href="https://t.me/czessh20" target="_blank" rel="noopener" style="font-size:0.75rem; color:#5ec2f5; text-decoration:none; font-weight:700;">Open TG ↗</a>
+    </div>
+
+    <div class="mode-bar">
+      <span>Order Type:</span>
+      <div class="mode-pills">
+        <button type="button" class="mode-btn active" id="modeDelivery" onclick="setOrderMode('Delivery', this)">🛵 Delivery</button>
+        <button type="button" class="mode-btn" id="modePickup" onclick="setOrderMode('Pickup (Ipil St., Cembo)', this)">🏮 Pickup</button>
+      </div>
+    </div>
+
+    <div class="chat-messages" id="chatMessages">
+      <div class="msg staff">
+        Welcome to <strong>Takosa Food Co.</strong> 🐙🐈‍⬛<br>
+        Charcoal the black cat is patrolling the floor! Pick Takoyaki, Bond Deals, or Party Trays & Bilao from the menu (or type your order below) and <strong>@czessh20</strong> will reply with your total!<br><br>
+        📘 FB: <a href="https://www.facebook.com/TakosaFoodCo" target="_blank" rel="noopener" style="color:#6bb8ff;">facebook.com/TakosaFoodCo</a><br>
+        ⭐ Review: <a href="https://g.page/r/CSYT0oHCaJuJEAI/review" target="_blank" rel="noopener" style="color:#f5b82e;">Google Review Link</a>
+        <small>Counter • Just now</small>
+      </div>
+    </div>
+
+    <div class="cart-strip" id="cartStrip" style="display:none;">
+      <span id="cartSummary">0 items</span>
+      <div>
+        <button class="pill-btn" style="background:#555;" onclick="clearCart()">Clear</button>
+        <button class="pill-btn" style="background:var(--green);" onclick="sendCartToChat()">Send Order</button>
+      </div>
+    </div>
+
+    <div class="extra-note-bar">
+      <input type="text" id="landmarkNote" placeholder="Landmark / Address / Flavor choice / GCash or Cash..." />
+    </div>
+
+    <form class="chat-input-area" onsubmit="handleChatSubmit(event)">
+      <input type="text" id="chatInput" placeholder="Type your order here..." autocomplete="off" />
+      <button type="submit" class="btn">Send</button>
+    </form>
+  </aside>
+</div>
+
+<script>
+  // ==========================================
+  // 1. LIVE PIXEL-ART STORE + CHARCOAL THE CAT
+  // ==========================================
+  const canvas = document.getElementById('takosaSim');
+  const ctx = canvas.getContext('2d');
+
+  const bgImg = new Image();
+  bgImg.src = 'assets/862744509_1797128568074428_1569969873123908691_n.jpg';
+  let bgLoaded = false;
+  bgImg.onload = () => { bgLoaded = true; };
+
+  let frame = 0;
+  let grillTurboTimer = 0;
+  let orderMode = 'Delivery';
+
+  const charcoal = {
+    x: 460,
+    y: 356,
+    targetX: 560,
+    targetY: 360,
+    facing: 1,
+    bubble: 'Meow! 🐾',
+    bubbleTimer: 160,
+    hearts: []
+  };
+
+  const particles = [];
+  for (let i = 0; i < 18; i++) {
+    particles.push({
+      x: 115 + Math.random() * 145,
+      y: 235 - Math.random() * 40,
+      vy: 0.35 + Math.random() * 0.45,
+      size: 4 + Math.floor(Math.random() * 4),
+      alpha: Math.random(),
+      type: Math.random() > 0.35 ? 'steam' : 'spark'
+    });
+  }
+
+  const seats = [
+    { x: 645, y: 268, occupiedBy: 'sitter1' },
+    { x: 725, y: 268, occupiedBy: null },
+    { x: 795, y: 272, occupiedBy: 'sitter2' },
+    { x: 865, y: 272, occupiedBy: null }
+  ];
+
+  const npcs = [
+    {
+      id: 'sitter1', name: 'Diner', state: 'sitting', x: 645, y: 268, targetX: 645,
+      hair: '#4a2c18', shirt: '#3b6998', pants: '#222831', bubble: 'So crispy! 🐙', eatTimer: 480
+    },
+    {
+      id: 'sitter2', name: 'Diner', state: 'sitting', x: 795, y: 272, targetX: 795,
+      hair: '#1f1a24', shirt: '#9b5de5', pants: '#2b2d42', bubble: '35pcs Tray feast! ❤️', eatTimer: 620
+    },
+    {
+      id: 'you', name: 'YOU', isYou: true, state: 'ordering', x: 345, y: 288, targetX: 345,
+      hair: '#f5b82e', shirt: '#2d8a4e', pants: '#1d3557', bubble: 'Ordering at counter! 👋', eatTimer: 0
+    },
+    {
+      id: 'walker1', name: 'Customer', state: 'queue', x: 420, y: 292, targetX: 420,
+      hair: '#2b1d12', shirt: '#d9381e', pants: '#2b4c7e', bubble: '70pcs Bilao for party!', eatTimer: 320
+    },
+    {
+      id: 'walker2', name: 'Visitor', state: 'walking_in', x: 540, y: 315, targetX: 490,
+      hair: '#5c3317', shirt: '#f77f00', pants: '#264653', bubble: 'Smells delicious! 😋', eatTimer: 400
+    }
+  ];
+
+  function boostGrill() {
+    grillTurboTimer = 180;
+    document.getElementById('simStatusText').textContent = '🔥 Cook flipping golden takoyaki balls at high heat!';
+  }
+
+  function callCharcoalToMe() {
+    const youNpc = npcs.find(n => n.isYou);
+    charcoal.targetX = youNpc ? youNpc.x + 28 : 375;
+    charcoal.targetY = 345;
+    charcoal.bubble = 'Purr~ coming! 🐈‍⬛';
+    charcoal.bubbleTimer = 180;
+    charcoal.hearts.push({ x: charcoal.x, y: charcoal.y - 16, life: 50 });
+  }
+
+  function handleCanvasClick(e) {
+    const rect = canvas.getBoundingClientRect();
+    const scaleX = canvas.width / rect.width;
+    const scaleY = canvas.height / rect.height;
+    const cx = (e.clientX - rect.left) * scaleX;
+    const cy = (e.clientY - rect.top) * scaleY;
+
+    if (Math.hypot(cx - charcoal.x, cy - charcoal.y) < 38) {
+      charcoal.bubble = 'Mrrp! Red collar gang! ❤️';
+      charcoal.bubbleTimer = 180;
+      charcoal.hearts.push({ x: charcoal.x, y: charcoal.y - 16, life: 60 });
+      pickNewCharcoalSpot();
+      return;
+    }
+
+    if (cx < 295 && cy > 150 && cy < 265) {
+      boostGrill();
+      return;
+    }
+
+    if (cy > 280) {
+      charcoal.targetX = Math.max(320, Math.min(880, cx));
+      charcoal.targetY = Math.max(295, Math.min(395, cy));
+      charcoal.bubble = 'On patrol! 🐾';
+      charcoal.bubbleTimer = 130;
+    }
+  }
+
+  function pickNewCharcoalSpot() {
+    const candidates = [
+      { x: 355, y: 345, msg: 'Sniffing takoyaki... 🐙' },
+      { x: 430, y: 352, msg: 'Meow? Sharing? 🐾' },
+      { x: 655, y: 335, msg: 'Purr~ near diners!' },
+      { x: 810, y: 345, msg: 'Red collar flex! ❤️' }
+    ];
+    const pick = candidates[Math.floor(Math.random() * candidates.length)];
+    charcoal.targetX = pick.x;
+    charcoal.targetY = pick.y;
+    if (Math.random() > 0.45) {
+      charcoal.bubble = pick.msg;
+      charcoal.bubbleTimer = 140;
+    }
+  }
+
+  function spawnNewCustomer() {
+    const hairColors = ['#1f1a24', '#4a2c18', '#6b3e26', '#2c3e50'];
+    const shirtColors = ['#e63946', '#457b9d', '#f4a261', '#2a9d8f', '#e76f51'];
+    const quotes = ['35pcs Tray 3 Flavors!', 'Supreme Sr ₱399!', '70pcs 14" Bilao pls!', 'Assorted Sr ₱399!'];
+    npcs.push({
+      id: 'cust_' + Date.now(), name: 'Customer', state: 'walking_in', x: 910, y: 322,
+      targetX: 485 + Math.random() * 45,
+      hair: hairColors[Math.floor(Math.random() * hairColors.length)],
+      shirt: shirtColors[Math.floor(Math.random() * shirtColors.length)],
+      pants: '#222831',
+      bubble: quotes[Math.floor(Math.random() * quotes.length)],
+      eatTimer: 350 + Math.floor(Math.random() * 200)
+    });
+  }
+
+  function drawPixelRect(x, y, w, h, color) {
+    ctx.fillStyle = color;
+    ctx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h));
+  }
+
+  function drawCharcoalCat() {
+    const dx = charcoal.targetX - charcoal.x;
+    const dy = charcoal.targetY - charcoal.y;
+    const dist = Math.hypot(dx, dy);
+    const moving = dist > 3;
+
+    if (moving) {
+      charcoal.facing = dx >= 0 ? 1 : -1;
+      charcoal.x += (dx / dist) * 1.15;
+      charcoal.y += (dy / dist) * 0.95;
+    } else if (frame % 260 === 0) {
+      pickNewCharcoalSpot();
+    }
+
+    const hop = moving ? Math.abs(Math.sin(frame * 0.35)) * -3 : Math.sin(frame * 0.12) * -1;
+    const x = Math.round(charcoal.x);
+    const y = Math.round(charcoal.y + hop);
+    const f = charcoal.facing;
+
+    ctx.fillStyle = 'rgba(0,0,0,0.35)';
+    ctx.fillRect(x - 10, Math.round(charcoal.y) + 10, 20, 4);
+
+    const tailWag = Math.sin(frame * 0.2) * 3;
+    drawPixelRect(x - f * 12, y - 4 + tailWag, 5, 4, '#16161a');
+    drawPixelRect(x - f * 15, y - 8 + tailWag, 4, 5, '#16161a');
+
+    const pawShift = moving ? Math.sin(frame * 0.4) * 2 : 0;
+    drawPixelRect(x - 7 + pawShift, y + 6, 4, 4, '#16161a');
+    drawPixelRect(x + 3 - pawShift, y + 6, 4, 4, '#16161a');
+
+    drawPixelRect(x - 8, y - 2, 16, 9, '#16161a');
+    drawPixelRect(x - 6, y - 1, 10, 2, '#282830');
+
+    drawPixelRect(x - 7, y - 4, 14, 3, '#e62e2d');
+    drawPixelRect(x + f * 3 - 2, y - 2, 4, 4, '#f5b82e');
+
+    drawPixelRect(x - 8, y - 14, 16, 11, '#16161a');
+    drawPixelRect(x - 8, y - 18, 4, 4, '#16161a');
+    drawPixelRect(x + 4, y - 18, 4, 4, '#16161a');
+    drawPixelRect(x - 7, y - 16, 2, 2, '#ff8fa3');
+    drawPixelRect(x + 5, y - 16, 2, 2, '#ff8fa3');
+
+    drawPixelRect(x - 5 + (f > 0 ? 1 : -1), y - 10, 3, 3, '#ffe66d');
+    drawPixelRect(x + 2 + (f > 0 ? 1 : -1), y - 10, 3, 3, '#ffe66d');
+    drawPixelRect(x - 4 + (f > 0 ? 1 : -1), y - 10, 1, 3, '#111');
+    drawPixelRect(x + 3 + (f > 0 ? 1 : -1), y - 10, 1, 3, '#111');
+
+    ctx.fillStyle = 'rgba(20, 16, 14, 0.88)';
+    ctx.fillRect(x - 24, Math.round(charcoal.y) + 15, 48, 12);
+    ctx.fillStyle = '#ff6b6b';
+    ctx.font = 'bold 9px monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText('Charcoal', x, Math.round(charcoal.y) + 24);
+
+    if (charcoal.bubbleTimer > 0 && charcoal.bubble) {
+      charcoal.bubbleTimer--;
+      ctx.font = 'bold 10px sans-serif';
+      const w = ctx.measureText(charcoal.bubble).width + 14;
+      const bx = x - w / 2;
+      const by = y - 38;
+      ctx.fillStyle = '#1e1b18';
+      ctx.beginPath();
+      ctx.roundRect(bx, by, w, 18, 7);
+      ctx.fill();
+      ctx.strokeStyle = '#e62e2d';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+      ctx.fillStyle = '#fff';
+      ctx.fillText(charcoal.bubble, x, by + 12);
+    }
+
+    for (let i = charcoal.hearts.length - 1; i >= 0; i--) {
+      const h = charcoal.hearts[i];
+      h.y -= 0.7;
+      h.life--;
+      drawPixelRect(h.x - 3, h.y, 2, 2, '#ff4d6d');
+      drawPixelRect(h.x + 1, h.y, 2, 2, '#ff4d6d');
+      drawPixelRect(h.x - 4, h.y + 2, 8, 2, '#ff4d6d');
+      drawPixelRect(h.x - 2, h.y + 4, 4, 2, '#ff4d6d');
+      if (h.life <= 0) charcoal.hearts.splice(i, 1);
+    }
+  }
+
+  function drawCharacter(npc) {
+    const isMoving = npc.state === 'walking_in' || npc.state === 'walking_to_seat' || npc.state === 'leaving';
+    const bob = isMoving
+      ? Math.abs(Math.sin(frame * 0.25)) * -5
+      : (npc.state === 'sitting' ? Math.sin(frame * 0.08) * 1.5 : Math.sin(frame * 0.12) * -2.5);
+
+    const x = Math.round(npc.x);
+    const y = Math.round(npc.y + bob);
+
+    ctx.fillStyle = 'rgba(0,0,0,0.35)';
+    ctx.fillRect(x - 14, Math.round(npc.y) + 26, 28, 6);
+
+    if (npc.state === 'sitting') {
+      drawPixelRect(x - 10, y + 14, 18, 8, npc.pants);
+      drawPixelRect(x - 12, y + 20, 6, 8, '#f5b82e');
+    } else {
+      const legSwing = isMoving ? Math.sin(frame * 0.3) * 4 : 0;
+      drawPixelRect(x - 9, y + 12, 7, 12 + legSwing, npc.pants);
+      drawPixelRect(x + 2, y + 12, 7, 12 - legSwing, npc.pants);
+      drawPixelRect(x - 10, y + 23 + legSwing, 8, 4, '#fff');
+      drawPixelRect(x + 2, y + 23 - legSwing, 8, 4, '#fff');
+    }
+
+    drawPixelRect(x - 12, y - 4, 24, 17, npc.shirt);
+    if (npc.isYou) {
+      drawPixelRect(x - 4, y, 8, 8, '#f5b82e');
+    }
+
+    const armWave = (npc.isYou || npc.state === 'ordering') ? Math.sin(frame * 0.2) * 3 : 0;
+    drawPixelRect(x - 16, y - 2 - armWave, 4, 12, '#ffd5b5');
+    drawPixelRect(x + 12, y - 2 + armWave, 4, 12, '#ffd5b5');
+
+    drawPixelRect(x - 11, y - 22, 22, 18, '#ffd5b5');
+    drawPixelRect(x - 12, y - 26, 24, 7, npc.hair);
+    drawPixelRect(x - 12, y - 20, 4, 8, npc.hair);
+    drawPixelRect(x - 6, y - 14, 3, 4, '#111');
+    drawPixelRect(x + 3, y - 14, 3, 4, '#111');
+    drawPixelRect(x - 8, y - 10, 3, 2, '#ff8fa3');
+    drawPixelRect(x + 5, y - 10, 3, 2, '#ff8fa3');
+
+    if (npc.isYou) {
+      ctx.fillStyle = 'rgba(0,0,0,0.85)';
+      ctx.fillRect(x - 22, Math.round(npc.y) + 33, 44, 14);
+      ctx.fillStyle = '#f5b82e';
+      ctx.font = 'bold 10px monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText('YOU', x, Math.round(npc.y) + 43);
+    }
+
+    if (npc.bubble) {
+      ctx.font = 'bold 11px sans-serif';
+      const textW = ctx.measureText(npc.bubble).width + 16;
+      const bx = x - textW / 2;
+      const by = y - 54;
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.roundRect(bx, by, textW, 21, 8);
+      ctx.fill();
+      ctx.strokeStyle = npc.isYou ? '#f5b82e' : '#222';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      ctx.fillStyle = '#181412';
+      ctx.textAlign = 'center';
+      ctx.fillText(npc.bubble, x, by + 14);
+    }
+  }
+
+  function drawStoreWorld() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    if (bgLoaded) {
+      ctx.save();
+      ctx.globalAlpha = 0.38;
+      ctx.drawImage(bgImg, 0, 0, canvas.width, canvas.height);
+      ctx.restore();
+    }
+    const wallGrad = ctx.createLinearGradient(0, 0, 0, 270);
+    wallGrad.addColorStop(0, 'rgba(34, 24, 19, 0.86)');
+    wallGrad.addColorStop(1, 'rgba(58, 41, 31, 0.82)');
+    ctx.fillStyle = wallGrad;
+    ctx.fillRect(0, 0, canvas.width, 270);
+
+    for (let fy = 270; fy < canvas.height; fy += 20) {
+      for (let fx = 0; fx < canvas.width; fx += 40) {
+        const isAlt = ((fx / 40) + (fy / 20)) % 2 === 0;
+        ctx.fillStyle = fx < 310 ? (isAlt ? '#3d332c' : '#332a24') : (isAlt ? '#5c4738' : '#503d30');
+        ctx.fillRect(fx, fy, 40, 20);
+      }
+    }
+
+    drawPixelRect(24, 82, 276, 190, '#2a1f1a');
+    drawPixelRect(42, 112, 74, 52, '#1b4332');
+    ctx.strokeStyle = '#f5b82e';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(42, 112, 74, 52);
+    ctx.fillStyle = '#fff';
+    ctx.font = 'bold 9px monospace';
+    ctx.textAlign = 'left';
+    ctx.fillText('TAKO & BILAO', 46, 126);
+    ctx.fillStyle = '#f5b82e';
+    ctx.fillText('Tray ₱299+', 48, 139);
+    ctx.fillText('Bilao ₱559+', 48, 151);
+
+    for (let i = 0; i < 12; i++) {
+      drawPixelRect(16 + i * 25, 58, 25, 28, i % 2 === 0 ? '#d9381e' : '#fdf6e7');
+    }
+    drawPixelRect(36, 26, 252, 32, '#9e220f');
+    ctx.strokeStyle = '#f5b82e';
+    ctx.lineWidth = 3;
+    ctx.strokeRect(36, 26, 252, 32);
+    ctx.fillStyle = '#f5b82e';
+    ctx.font = 'bold 16px monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText('🐙 TAKOSA FOOD CO. 🐙', 162, 47);
+
+    [52, 272].forEach((lx, idx) => {
+      const sway = Math.sin(frame * 0.06 + idx) * 2;
+      drawPixelRect(lx + sway, 88, 18, 24, '#e63946');
+      drawPixelRect(lx + 4 + sway, 85, 10, 3, '#111');
+      drawPixelRect(lx + 4 + sway, 112, 10, 3, '#111');
+      ctx.fillStyle = '#ffd166';
+      ctx.font = 'bold 10px sans-serif';
+      ctx.fillText('蛸', lx + 9 + sway, 104);
+    });
+
+    // Cook
+    const cookSpeed = grillTurboTimer > 0 ? 0.35 : 0.14;
+    const cookBob = Math.sin(frame * cookSpeed) * 2.5;
+    const cx = 185;
+    const cy = 195 + cookBob;
+    drawPixelRect(cx - 14, cy - 6, 28, 26, '#ffffff');
+    drawPixelRect(cx - 11, cy, 22, 20, '#d9381e');
+    drawPixelRect(cx - 12, cy - 26, 24, 20, '#ffd5b5');
+    drawPixelRect(cx - 13, cy - 24, 26, 6, '#f5b82e');
+    drawPixelRect(cx + 12, cy - 23, 6, 4, '#d9381e');
+    drawPixelRect(cx - 6, cy - 16, 3, 4, '#111');
+    drawPixelRect(cx + 4, cy - 16, 3, 4, '#111');
+    const flipAngle = Math.sin(frame * cookSpeed * 1.5) * 8;
+    drawPixelRect(cx - 22, cy - 2 + flipAngle, 10, 6, '#ffd5b5');
+    drawPixelRect(cx - 34, cy + 2 + flipAngle, 16, 3, '#f5b82e');
+
+    // Counter & Sizzling Takoyaki Pan
+    drawPixelRect(24, 226, 276, 56, '#6f4518');
+    drawPixelRect(20, 220, 284, 10, '#d4a373');
+    drawPixelRect(64, 238, 130, 34, '#1d3557');
+    ctx.strokeStyle = '#f5b82e';
+    ctx.strokeRect(64, 238, 130, 34);
+    ctx.fillStyle = '#fff';
+    ctx.font = 'bold 11px monospace';
+    ctx.fillText('FRESH TAKOYAKI', 129, 259);
+
+    drawPixelRect(110, 204, 152, 18, '#1b1b1b');
+    const glow = 0.65 + Math.sin(frame * 0.2) * 0.3;
+    ctx.fillStyle = `rgba(255, 94, 0, ${glow})`;
+    ctx.fillRect(114, 218, 144, 4);
+
+    for (let row = 0; row < 2; row++) {
+      for (let col = 0; col < 6; col++) {
+        const bx = 122 + col * 23;
+        const by = 205 + row * 7;
+        const sizzleHop = Math.sin(frame * cookSpeed + col + row) * 1.5;
+        drawPixelRect(bx, by + sizzleHop, 14, 10, '#e07a1f');
+        drawPixelRect(bx + 2, by + 1 + sizzleHop, 8, 5, '#f5b82e');
+        drawPixelRect(bx + 5, by + 2 + sizzleHop, 4, 2, '#2d8a4e');
+      }
+    }
+
+    particles.forEach(p => {
+      p.y -= p.vy * (grillTurboTimer > 0 ? 1.8 : 1);
+      p.x += Math.sin(frame * 0.05 + p.y * 0.1) * 0.3;
+      p.alpha -= 0.008;
+      if (p.alpha <= 0 || p.y < 140) {
+        p.x = 115 + Math.random() * 145;
+        p.y = 204;
+        p.alpha = 0.85;
+      }
+      ctx.fillStyle = p.type === 'steam'
+        ? `rgba(255, 255, 255, ${p.alpha * 0.65})`
+        : `rgba(255, 190, 11, ${p.alpha})`;
+      ctx.fillRect(p.x, p.y, p.size, p.size);
+    });
+
+    // Dining Area
+    drawPixelRect(655, 86, 210, 48, '#2b1912');
+    ctx.strokeStyle = '#ffbe0b';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(655, 86, 210, 48);
+    ctx.fillStyle = '#ffbe0b';
+    ctx.font = 'bold 12px monospace';
+    ctx.fillText('🎉 PARTY TRAYS & BILAO 🎉', 760, 107);
+    ctx.fillStyle = '#ff595e';
+    ctx.font = 'bold 11px monospace';
+    ctx.fillText('35PCS TRAY • 70PCS 14" BILAO', 760, 124);
+
+    npcs.filter(n => n.state === 'sitting').forEach(drawCharacter);
+
+    [
+      { tx: 650, ty: 264 },
+      { tx: 800, ty: 268 }
+    ].forEach(t => {
+      drawPixelRect(t.tx + 12, t.ty + 12, 8, 36, '#432818');
+      drawPixelRect(t.tx + 54, t.ty + 12, 8, 36, '#432818');
+      drawPixelRect(t.tx, t.ty, 74, 12, '#bc6c25');
+      drawPixelRect(t.tx, t.ty, 74, 4, '#dda15e');
+      drawPixelRect(t.tx + 14, t.ty - 7, 22, 7, '#fff');
+      drawPixelRect(t.tx + 17, t.ty - 10, 16, 4, '#d9381e');
+      drawPixelRect(t.tx + 46, t.ty - 14, 10, 14, '#f5b82e');
+      drawPixelRect(t.tx + 50, t.ty - 19, 2, 5, '#111');
+    });
+
+    const floorEntities = [
+      ...npcs.filter(n => n.state !== 'sitting').map(n => ({ y: n.y, draw: () => drawCharacter(n) })),
+      { y: charcoal.y, draw: drawCharcoalCat }
+    ];
+    floorEntities.sort((a, b) => a.y - b.y).forEach(e => e.draw());
+  }
+
+  function updateSimulation() {
+    frame++;
+    if (grillTurboTimer > 0) grillTurboTimer--;
+
+    npcs.forEach(npc => {
+      if (npc.isYou) return;
+
+      if (npc.state === 'walking_in') {
+        if (npc.x > npc.targetX) {
+          npc.x -= 1.1;
+        } else {
+          npc.state = 'queue';
+          npc.bubble = '35pcs Tray 3 Flavors! 😋';
+          npc.eatTimer = 240;
+        }
+      } else if (npc.state === 'queue') {
+        npc.eatTimer--;
+        if (npc.eatTimer <= 0) {
+          const freeSeat = seats.find(s => !s.occupiedBy);
+          if (freeSeat) {
+            freeSeat.occupiedBy = npc.id;
+            npc.seat = freeSeat;
+            npc.state = 'walking_to_seat';
+            npc.bubble = 'Got my box! 🐙';
+          } else {
+            npc.state = 'leaving';
+            npc.bubble = 'Party Bilao takeout! 👋';
+          }
+        }
+      } else if (npc.state === 'walking_to_seat') {
+        const dx = npc.seat.x - npc.x;
+        const dy = npc.seat.y - npc.y;
+        if (Math.hypot(dx, dy) > 4) {
+          npc.x += Math.sign(dx) * 1.3;
+          npc.y += Math.sign(dy) * 0.9;
+        } else {
+          npc.x = npc.seat.x;
+          npc.y = npc.seat.y;
+          npc.state = 'sitting';
+          npc.bubble = 'Oishii!! 😋🔥';
+          npc.eatTimer = 500;
+        }
+      } else if (npc.state === 'sitting') {
+        npc.eatTimer--;
+        if (npc.eatTimer <= 0) {
+          const seat = seats.find(s => s.occupiedBy === npc.id);
+          if (seat) seat.occupiedBy = null;
+          npc.state = 'leaving';
+          npc.bubble = 'Thank you Takosa! ✨';
+        }
+      } else if (npc.state === 'leaving') {
+        npc.x += 1.4;
+        npc.y += 0.2;
+      }
+    });
+
+    for (let i = npcs.length - 1; i >= 0; i--) {
+      if (npcs[i].state === 'leaving' && npcs[i].x > 940) {
+        npcs.splice(i, 1);
+      }
+    }
+    if (frame % 420 === 0 && npcs.length < 7) {
+      spawnNewCustomer();
+    }
+  }
+
+  function simLoop() {
+    updateSimulation();
+    drawStoreWorld();
+    requestAnimationFrame(simLoop);
+  }
+  simLoop();
+
+  // ==========================================
+  // 2. COMPLETE MENU WITH DRINK PHOTOS
+  // ==========================================
+  const menuItems = [
+    { id: 1, cat: 'tako', name: 'Tako Classic', desc: 'Japanese takoyaki sauce, mayo & aonori.', img: 'assets/4.jpg', prices: [{label:'4pcs', price:49}, {label:'8pcs', price:89}, {label:'12pcs', price:135}, {label:'16pcs', price:159}] },
+    { id: 2, cat: 'tako', name: 'Takosa Signature', desc: 'Bonito flakes, special sauce & creamy mayo.', img: 'assets/2.jpg', prices: [{label:'4pcs', price:89}, {label:'8pcs', price:119}, {label:'12pcs', price:165}, {label:'16pcs', price:209}] },
+    { id: 3, cat: 'tako', name: 'Tako Chiszu', desc: 'Melted cheese sauce with seaweed flakes.', img: 'assets/3.jpg', prices: [{label:'4pcs', price:89}, {label:'8pcs', price:119}, {label:'12pcs', price:165}, {label:'16pcs', price:209}] },
+    { id: 4, cat: 'tako', name: 'Flossy Tako', desc: 'Loaded with savory floss & rich mayo.', img: 'assets/5.jpg', prices: [{label:'4pcs', price:89}, {label:'8pcs', price:119}, {label:'12pcs', price:165}, {label:'16pcs', price:209}] },
+    { id: 5, cat: 'tako', name: 'Supreme Tako', desc: 'Flossy Flakes, Bonito, Torched Cheese & Togarashi.', img: 'assets/8.jpg', prices: [{label:'4pcs', price:89}, {label:'8pcs', price:139}, {label:'12pcs', price:179}, {label:'16pcs', price:259}] },
+    { id: 6, cat: 'tako', name: 'Assorted Tako', desc: '4 flavors every 4pcs: Flossy, Chiszu, Classic & Signature.', img: 'assets/1.jpg', prices: [{label:'8pcs', price:129}, {label:'16pcs', price:239}] },
+
+    // Bond Deals & Combos
+    { id: 7, cat: 'combo', name: 'Supreme Tako Bond Deals', desc: 'Jr: Supreme Tako 8pcs + 2 Oreo Cheesecake 16oz • Sr: Supreme Tako 16pcs + 3 Classic Milktea 22oz.', img: 'assets/8.jpg', prices: [{label:'Supreme Deal Jr', price:249}, {label:'Supreme Deal Sr', price:399}] },
+    { id: 8, cat: 'combo', name: 'Assorted Tako Bond Deal Sr', desc: 'Assorted Tako 16pcs + 3 Oreo Cheesecake 16oz.', img: 'assets/1.jpg', prices: [{label:'Assorted Deal Sr', price:399}] },
+    { id: 9, cat: 'combo', name: 'Tako Classic 8pcs + Drink', desc: '8pcs Classic Tako paired with 22oz drink.', img: 'assets/4.jpg', prices: [{label:'w/ Classic 22oz', price:129}, {label:'w/ Cheesecake 22oz', price:159}, {label:'w/ Signatured 22oz', price:169}] },
+    { id: 10, cat: 'combo', name: 'Flavored Tako 8pcs + Drink', desc: 'Chiszu, Signature, or Flossy 8pcs + 22oz drink.', img: 'assets/2.jpg', prices: [{label:'w/ Classic 22oz', price:169}, {label:'w/ Cheesecake 22oz', price:189}, {label:'w/ Signatured 22oz', price:199}] },
+
+    // Party Trays (35pcs) & Party Bilao (70pcs 14")
+    { id: 11, cat: 'party', name: 'Party Trays (35pcs White Tray)', desc: '35pcs takoyaki in a white party tray. Choose All Classic, 3 Flavors, Bonito, Chizu, or Flossy.', img: 'assets/Bilao.jpg', prices: [{label:'All Classic (35pcs)', price:299}, {label:'3 Flavors (35pcs)', price:399}, {label:'Bonito (35pcs)', price:399}, {label:'Chizu (35pcs)', price:399}, {label:'Flossy (35pcs)', price:399}] },
+    { id: 12, cat: 'party', name: 'Party Bilao (70pcs 14" Bilao)', desc: '70pcs 14" bilao perfect for parties, gatherings & celebrations! Choose All Classic, 2 Flavors, Chiszu, Bonito, or Flossy.', img: 'assets/Bilao.jpg', prices: [{label:'All Classic (70pcs)', price:559}, {label:'2 Flavors (70pcs)', price:759}, {label:'Chiszu (70pcs)', price:759}, {label:'Bonito (70pcs)', price:759}, {label:'Flossy (70pcs)', price:759}] },
+
+    // Drinks using Classic.jpg, Cheesecake.jpg, and Signature.jpg
+    { id: 13, cat: 'drinks', name: 'Classic Milktea (Nata)', desc: 'Hokkaido, Salted Karameru, Dark Choco, Oreo, Okinawa, Wintermelon.', img: 'assets/Classic.jpg', prices: [{label:'16oz', price:49}, {label:'22oz', price:59}] },
+    { id: 14, cat: 'drinks', name: 'Cheesecake Milktea', desc: 'Oreo, Dark Cacao, Salted, Okinawa, Wintermelon, Mocha, Matcha, Red Velvet.', img: 'assets/Cheesecake.jpg', prices: [{label:'16oz', price:79}, {label:'22oz', price:89}] },
+    { id: 15, cat: 'drinks', name: 'Signatured Toasted Lava', desc: 'Double burnt cheese flavors.', img: 'assets/Signature.jpg', prices: [{label:'16oz', price:89}, {label:'22oz', price:99}] },
+
+    // Add-ons
+    { id: 16, cat: 'addons', name: 'Extra Toppings', desc: 'Add extra Floss, Cheese, or Bonito Flakes to your takoyaki!', img: 'assets/5.jpg', prices: [{label:'Topping 4pcs', price:20}, {label:'Topping 8pcs', price:40}, {label:'Topping 16pcs', price:50}] }
+  ];
+
+  let cart = [];
+  const sessionId = 'CUST-' + Math.floor(1000 + Math.random() * 9000);
+  let lastMessageId = 0;
+
+  function getLoyaltyCount() {
+    return Number(localStorage.getItem('takosa_orders_count') || '0');
+  }
+  function updateLoyaltyUI() {
+    const count = getLoyaltyCount();
+    const badge = document.getElementById('loyaltyBadge');
+    const tier = count >= 5 ? '👑 VIP Tako Regular' : (count >= 2 ? '⭐ Loyal Tako Fan' : '🐙 Tako Explorer');
+    badge.textContent = `${tier} • ${count} Order${count === 1 ? '' : 's'}`;
+
+    const lastOrder = localStorage.getItem('takosa_last_order');
+    const reorderBtn = document.getElementById('reorderBtn');
+    if (lastOrder) reorderBtn.style.display = 'inline-block';
+  }
+  function recordOrderPlaced(summaryText) {
+    const next = getLoyaltyCount() + 1;
+    localStorage.setItem('takosa_orders_count', String(next));
+    localStorage.setItem('takosa_last_order', summaryText);
+    updateLoyaltyUI();
+  }
+  function reorderLast() {
+    const lastOrder = localStorage.getItem('takosa_last_order');
+    if (lastOrder) {
+      sendMessageToBackend(`↻ Reorder for @czessh20 (${orderMode}):\n${lastOrder}`);
+    }
+  }
+
+  function setOrderMode(mode, btn) {
+    orderMode = mode;
+    document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  }
+
+  function renderMenu(filter = 'all') {
+    const grid = document.getElementById('menuGrid');
+    grid.innerHTML = '';
+    const filtered = filter === 'all' ? menuItems : menuItems.filter(i => i.cat === filter);
+    filtered.forEach(item => {
+      const pills = item.prices.map(p =>
+        `<button class="pill-btn" onclick="addToCart('${item.name} (${p.label})', ${p.price})">${p.label} • ₱${p.price}</button>`
+      ).join('');
+      grid.innerHTML += `
+        <div class="menu-card">
+          <img src="${item.img}" alt="${item.name}" onerror="this.src='https://placehold.co/300x160/2a2420/f5b82e?text=${encodeURIComponent(item.name)}'">
+          <div class="menu-card-body">
+            <h4>${item.name}</h4>
+            <p>${item.desc}</p>
+            <div class="price-pills">${pills}</div>
+          </div>
+        </div>
+      `;
+    });
+  }
+
+  function filterMenu(cat, btn) {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    btn.classList.add('active');
+    renderMenu(cat);
+  }
+
+  function addToCart(label, price) {
+    cart.push({ label, price });
+    updateCartUI();
+    const youNpc = npcs.find(n => n.isYou);
+    if (youNpc) youNpc.bubble = `Adding ${label}! 😋`;
+  }
+
+  function clearCart() {
+    cart = [];
+    updateCartUI();
+  }
+
+  function updateCartUI() {
+    const strip = document.getElementById('cartStrip');
+    const countEl = document.getElementById('cartCount');
+    const sumEl = document.getElementById('cartSummary');
+    countEl.textContent = cart.length;
+    if (cart.length === 0) {
+      strip.style.display = 'none';
+      return;
+    }
+    strip.style.display = 'flex';
+    const estTotal = cart.reduce((s, i) => s + i.price, 0);
+    sumEl.textContent = `${cart.length} item(s) • Est. ₱${estTotal}`;
+  }
+
+  function getNoteSuffix() {
+    const note = document.getElementById('landmarkNote').value.trim();
+    return note ? `\nNote / Landmark / Flavor / Payment: ${note}` : '';
+  }
+
+  function sendCartToChat() {
+    if (cart.length === 0) {
+      appendMessage('Pick items, Bond Deals, Drinks, or Party Trays & Bilao from the menu, or type your order below!', 'staff');
+      return;
+    }
+    const estTotal = cart.reduce((s, i) => s + i.price, 0);
+    const lines = cart.map(i => `• ${i.label} (₱${i.price})`).join('\n');
+    const summaryPayload = `${lines}\nEst. Menu Total: ₱${estTotal}`;
+    recordOrderPlaced(summaryPayload);
+    sendMessageToBackend(`Order for @czessh20 [${orderMode}]:\n${summaryPayload}${getNoteSuffix()}`);
+    clearCart();
+  }
+
+  function handleChatSubmit(e) {
+    e.preventDefault();
+    const input = document.getElementById('chatInput');
+    const text = input.value.trim();
+    if (!text) return;
+    input.value = '';
+    recordOrderPlaced(text);
+    sendMessageToBackend(`[${orderMode}] ${text}${getNoteSuffix()}`);
+  }
+
+  function appendMessage(text, sender) {
+    const box = document.getElementById('chatMessages');
+    const div = document.createElement('div');
+    div.className = `msg ${sender}`;
+    const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    div.innerHTML = `${text.replace(/\n/g, '<br>')}<small>${sender === 'customer' ? 'You' : '@czessh20'} • ${time}</small>`;
+    box.appendChild(div);
+    box.scrollTop = box.scrollHeight;
+  }
+
+  async function sendMessageToBackend(text) {
+    appendMessage(text, 'customer');
+    boostGrill();
+    const youNpc = npcs.find(n => n.isYou);
+    if (youNpc) youNpc.bubble = 'Order sent! Sizzling now 🔥';
+    charcoal.bubble = 'Order incoming! Meow! 🐾';
+    charcoal.bubbleTimer = 180;
+
+    document.getElementById('cookingCam').classList.add('active');
+    if (document.querySelectorAll('.step.active, .step.done').length === 0) {
+      setOrderStep(0);
+    }
+
+    try {
+      await fetch('/api/send-order', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ sessionId, message: text })
+      });
+    } catch (err) {
+      console.log('Preview mode active.');
+    }
+  }
+
+  const stepLabels = [
+    'Cooking on grill (~5 mins)',
+    'Preparing toppings & sauces (~2 mins)',
+    'Boxing your order (~1 min)',
+    'Delivering to you! 🛵'
+  ];
+
+  function setOrderStep(stepIndex) {
+    document.getElementById('cookingCam').classList.add('active');
+    document.getElementById('etaText').textContent = stepLabels[stepIndex];
+    document.getElementById('cookingText').textContent = stepLabels[stepIndex];
+    boostGrill();
+
+    for (let i = 0; i < 4; i++) {
+      const el = document.getElementById('step' + i);
+      el.classList.remove('active', 'done');
+      if (i < stepIndex) el.classList.add('done');
+      if (i === stepIndex) el.classList.add('active');
+    }
+
+    const youNpc = npcs.find(n => n.isYou);
+    if (youNpc) {
+      const bubbles = ['Watching grill! 🔥', 'Adding toppings! ✨', 'Boxing my order! 📦', 'On the way! 🛵'];
+      youNpc.bubble = bubbles[stepIndex];
+    }
+
+    if (stepIndex === 3) {
+      appendMessage('Enjoy your Takosa treat! If you loved it, leave us a review here: https://g.page/r/CSYT0oHCaJuJEAI/review ⭐', 'staff');
+    }
+  }
+
+  setInterval(async () => {
+    try {
+      const res = await fetch(`/api/poll?sessionId=${sessionId}&after=${lastMessageId}`);
+      if (!res.ok) return;
+      const data = await res.json();
+      data.messages.forEach(m => {
+        lastMessageId = m.id;
+        appendMessage(m.text, 'staff');
+        if (typeof m.step === 'number') setOrderStep(m.step);
+      });
+    } catch (e) {}
+  }, 2500);
+
+  function simulateOwnerReply(text, step) {
+    appendMessage(text, 'staff');
+    if (typeof step === 'number') setOrderStep(step);
+  }
+
+  function toggleSimBar() {
+    const bar = document.getElementById('simBar');
+    bar.style.display = bar.style.display === 'none' ? 'flex' : 'none';
+  }
+
+  // ==========================================
+  // 3. COZY JAPANESE INSTRUMENTAL PLAYER
+  // ==========================================
+  let audioCtx = null;
+  let musicPlaying = false;
+  let musicTimer = null;
+  let noteStep = 0;
+
+  const jpMelody = [
+    293.66, 329.63, 392.00, 440.00, 587.33, 440.00, 392.00, 329.63,
+    293.66, 392.00, 440.00, 493.88, 440.00, 392.00, 329.63, 293.66,
+    440.00, 587.33, 659.25, 587.33, 440.00, 392.00, 440.00, 329.63,
+    293.66, 329.63, 392.00, 293.66, 220.00, 293.66, 329.63, 293.66
+  ];
+
+  const jpChords = [
+    [146.83, 220.00],
+    [130.81, 196.00],
+    [146.83, 220.00],
+    [110.00, 164.81]
+  ];
+
+  function playPluck(freq, duration = 1.1, gainPeak = 0.06, type = 'triangle') {
+    if (!audioCtx) return;
+    const now = audioCtx.currentTime;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, now);
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.linearRampToValueAtTime(gainPeak, now + 0.025);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start(now);
+    osc.stop(now + duration + 0.05);
+  }
+
+  function tickJpMusic() {
+    if (!musicPlaying || !audioCtx) return;
+    const melodyFreq = jpMelody[noteStep % jpMelody.length];
+    playPluck(melodyFreq, 1.2, 0.055, 'triangle');
+    if (noteStep % 8 === 0) {
+      const chord = jpChords[Math.floor(noteStep / 8) % jpChords.length];
+      chord.forEach(f => playPluck(f, 3.6, 0.025, 'sine'));
+    }
+    noteStep++;
+    musicTimer = setTimeout(tickJpMusic, 440);
+  }
+
+  function toggleJpMusic() {
+    const btn = document.getElementById('musicBtn');
+    if (!musicPlaying) {
+      if (!audioCtx) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AudioContextClass();
+      }
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      musicPlaying = true;
+      btn.textContent = '🎵 JP Music: ON';
+      btn.style.background = '#f5b82e';
+      btn.style.color = '#1e1b18';
+      tickJpMusic();
+    } else {
+      musicPlaying = false;
+      clearTimeout(musicTimer);
+      btn.textContent = '🎵 JP Music: OFF';
+      btn.style.background = 'transparent';
+      btn.style.color = '#f5b82e';
+    }
+  }
+
+  renderMenu();
+  updateLoyaltyUI();
+</script>
+</body>
+</html>
