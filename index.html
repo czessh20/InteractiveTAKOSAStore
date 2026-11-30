@@ -1156,6 +1156,7 @@
   let cart = [];
   const sessionId = 'CUST-' + Math.floor(1000 + Math.random() * 9000);
   let lastMessageId = 0;
+  const WORKER_URL = 'https://wild-brook-5574.cecibelvillamor.workers.dev';
 
   function getLoyaltyCount() {
     return Number(localStorage.getItem('takosa_orders_count') || '0');
@@ -1294,13 +1295,17 @@
     }
 
     try {
-      await fetch('/api/send-order', {
+      const res = await fetch(`${WORKER_URL}/api/send-order`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ sessionId, message: text })
       });
+      if (!res.ok) {
+        appendMessage('⚠️ Could not reach Telegram right now. Tap "Open TG ↗" above to message @czessh20.', 'staff');
+      }
     } catch (err) {
-      console.log('Preview mode active.');
+      console.error(err);
+      appendMessage('⚠️ Network issue sending to Telegram. Tap "Open TG ↗" above to message @czessh20.', 'staff');
     }
   }
 
@@ -1337,9 +1342,10 @@
 
   setInterval(async () => {
     try {
-      const res = await fetch(`/api/poll?sessionId=${sessionId}&after=${lastMessageId}`);
+      const res = await fetch(`${WORKER_URL}/api/poll?sessionId=${sessionId}&after=${lastMessageId}`);
       if (!res.ok) return;
       const data = await res.json();
+      if (!Array.isArray(data.messages)) return;
       data.messages.forEach(m => {
         lastMessageId = m.id;
         appendMessage(m.text, 'staff');
