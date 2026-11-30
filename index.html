@@ -447,7 +447,7 @@
 
 <header>
   <div class="brand">
-    <img src="assets/logo.jpg" alt="Takosa Food Co. Logo" onerror="this.src='https://placehold.co/100x100/d9381e/f5b82e?text=TAKOSA'">
+    <img src="logo.jpg" alt="Takosa Food Co. Logo" onerror="this.src='https://placehold.co/100x100/d9381e/f5b82e?text=TAKOSA'">
     <div>
       <h1>TAKOSA FOOD CO.</h1>
       <p>Ipil St., Cembo, Taguig City • 09060384149 • TG: @czessh20 • Cat: Charcoal 🐈‍⬛</p>
@@ -602,7 +602,7 @@
   const ctx = canvas.getContext('2d');
 
   const bgImg = new Image();
-  bgImg.src = 'assets/862744509_1797128568074428_1569969873123908691_n.jpg';
+  bgImg.src = '862744509_1797128568074428_1569969873123908691_n.jpg';
   let bgLoaded = false;
   bgImg.onload = () => { bgLoaded = true; };
 
@@ -1119,30 +1119,30 @@
   // 2. COMPLETE MENU WITH DRINK PHOTOS
   // ==========================================
   const menuItems = [
-    { id: 1, cat: 'tako', name: 'Tako Classic', desc: 'Japanese takoyaki sauce, mayo & aonori.', img: 'assets/4.jpg', prices: [{label:'4pcs', price:49}, {label:'8pcs', price:89}, {label:'12pcs', price:135}, {label:'16pcs', price:159}] },
-    { id: 2, cat: 'tako', name: 'Takosa Signature', desc: 'Bonito flakes, special sauce & creamy mayo.', img: 'assets/2.jpg', prices: [{label:'4pcs', price:89}, {label:'8pcs', price:119}, {label:'12pcs', price:165}, {label:'16pcs', price:209}] },
-    { id: 3, cat: 'tako', name: 'Tako Chiszu', desc: 'Melted cheese sauce with seaweed flakes.', img: 'assets/3.jpg', prices: [{label:'4pcs', price:89}, {label:'8pcs', price:119}, {label:'12pcs', price:165}, {label:'16pcs', price:209}] },
-    { id: 4, cat: 'tako', name: 'Flossy Tako', desc: 'Loaded with savory floss & rich mayo.', img: 'assets/5.jpg', prices: [{label:'4pcs', price:89}, {label:'8pcs', price:119}, {label:'12pcs', price:165}, {label:'16pcs', price:209}] },
-    { id: 5, cat: 'tako', name: 'Supreme Tako', desc: 'Flossy Flakes, Bonito, Torched Cheese & Togarashi.', img: 'assets/8.jpg', prices: [{label:'4pcs', price:89}, {label:'8pcs', price:139}, {label:'12pcs', price:179}, {label:'16pcs', price:259}] },
-    { id: 6, cat: 'tako', name: 'Assorted Tako', desc: '4 flavors every 4pcs: Flossy, Chiszu, Classic & Signature.', img: 'assets/1.jpg', prices: [{label:'8pcs', price:129}, {label:'16pcs', price:239}] },
+    { id: 1, cat: 'tako', name: 'Tako Classic', desc: 'Japanese takoyaki sauce, mayo & aonori.', img: '4.jpg', prices: [{label:'4pcs', price:49}, {label:'8pcs', price:89}, {label:'12pcs', price:135}, {label:'16pcs', price:159}] },
+    { id: 2, cat: 'tako', name: 'Takosa Signature', desc: 'Bonito flakes, special sauce & creamy mayo.', img: '2.jpg', prices: [{label:'4pcs', price:89}, {label:'8pcs', price:119}, {label:'12pcs', price:165}, {label:'16pcs', price:209}] },
+    { id: 3, cat: 'tako', name: 'Tako Chiszu', desc: 'Melted cheese sauce with seaweed flakes.', img: '3.jpg', prices: [{label:'4pcs', price:89}, {label:'8pcs', price:119}, {label:'12pcs', price:165}, {label:'16pcs', price:209}] },
+    { id: 4, cat: 'tako', name: 'Flossy Tako', desc: 'Loaded with savory floss & rich mayo.', img: '5.jpg', prices: [{label:'4pcs', price:89}, {label:'8pcs', price:119}, {label:'12pcs', price:165}, {label:'16pcs', price:209}] },
+    { id: 5, cat: 'tako', name: 'Supreme Tako', desc: 'Flossy Flakes, Bonito, Torched Cheese & Togarashi.', img: '8.jpg', prices: [{label:'4pcs', price:89}, {label:'8pcs', price:139}, {label:'12pcs', price:179}, {label:'16pcs', price:259}] },
+    { id: 6, cat: 'tako', name: 'Assorted Tako', desc: '4 flavors every 4pcs: Flossy, Chiszu, Classic & Signature.', img: '1.jpg', prices: [{label:'8pcs', price:129}, {label:'16pcs', price:239}] },
 
     // Bond Deals & Combos
-    { id: 7, cat: 'combo', name: 'Supreme Tako Bond Deals', desc: 'Jr: Supreme Tako 8pcs + 2 Oreo Cheesecake 16oz • Sr: Supreme Tako 16pcs + 3 Classic Milktea 22oz.', img: 'assets/8.jpg', prices: [{label:'Supreme Deal Jr', price:249}, {label:'Supreme Deal Sr', price:399}] },
-    { id: 8, cat: 'combo', name: 'Assorted Tako Bond Deal Sr', desc: 'Assorted Tako 16pcs + 3 Oreo Cheesecake 16oz.', img: 'assets/1.jpg', prices: [{label:'Assorted Deal Sr', price:399}] },
-    { id: 9, cat: 'combo', name: 'Tako Classic 8pcs + Drink', desc: '8pcs Classic Tako paired with 22oz drink.', img: 'assets/4.jpg', prices: [{label:'w/ Classic 22oz', price:129}, {label:'w/ Cheesecake 22oz', price:159}, {label:'w/ Signatured 22oz', price:169}] },
-    { id: 10, cat: 'combo', name: 'Flavored Tako 8pcs + Drink', desc: 'Chiszu, Signature, or Flossy 8pcs + 22oz drink.', img: 'assets/2.jpg', prices: [{label:'w/ Classic 22oz', price:169}, {label:'w/ Cheesecake 22oz', price:189}, {label:'w/ Signatured 22oz', price:199}] },
+    { id: 7, cat: 'combo', name: 'Supreme Tako Bond Deals', desc: 'Jr: Supreme Tako 8pcs + 2 Oreo Cheesecake 16oz • Sr: Supreme Tako 16pcs + 3 Classic Milktea 22oz.', img: '8.jpg', prices: [{label:'Supreme Deal Jr', price:249}, {label:'Supreme Deal Sr', price:399}] },
+    { id: 8, cat: 'combo', name: 'Assorted Tako Bond Deal Sr', desc: 'Assorted Tako 16pcs + 3 Oreo Cheesecake 16oz.', img: '1.jpg', prices: [{label:'Assorted Deal Sr', price:399}] },
+    { id: 9, cat: 'combo', name: 'Tako Classic 8pcs + Drink', desc: '8pcs Classic Tako paired with 22oz drink.', img: '4.jpg', prices: [{label:'w/ Classic 22oz', price:129}, {label:'w/ Cheesecake 22oz', price:159}, {label:'w/ Signatured 22oz', price:169}] },
+    { id: 10, cat: 'combo', name: 'Flavored Tako 8pcs + Drink', desc: 'Chiszu, Signature, or Flossy 8pcs + 22oz drink.', img: '2.jpg', prices: [{label:'w/ Classic 22oz', price:169}, {label:'w/ Cheesecake 22oz', price:189}, {label:'w/ Signatured 22oz', price:199}] },
 
     // Party Trays (35pcs) & Party Bilao (70pcs 14")
-    { id: 11, cat: 'party', name: 'Party Trays (35pcs White Tray)', desc: '35pcs takoyaki in a white party tray. Choose All Classic, 3 Flavors, Bonito, Chizu, or Flossy.', img: 'assets/Bilao.jpg', prices: [{label:'All Classic (35pcs)', price:299}, {label:'3 Flavors (35pcs)', price:399}, {label:'Bonito (35pcs)', price:399}, {label:'Chizu (35pcs)', price:399}, {label:'Flossy (35pcs)', price:399}] },
-    { id: 12, cat: 'party', name: 'Party Bilao (70pcs 14" Bilao)', desc: '70pcs 14" bilao perfect for parties, gatherings & celebrations! Choose All Classic, 2 Flavors, Chiszu, Bonito, or Flossy.', img: 'assets/Bilao.jpg', prices: [{label:'All Classic (70pcs)', price:559}, {label:'2 Flavors (70pcs)', price:759}, {label:'Chiszu (70pcs)', price:759}, {label:'Bonito (70pcs)', price:759}, {label:'Flossy (70pcs)', price:759}] },
+    { id: 11, cat: 'party', name: 'Party Trays (35pcs White Tray)', desc: '35pcs takoyaki in a white party tray. Choose All Classic, 3 Flavors, Bonito, Chizu, or Flossy.', img: 'Bilao.jpg', prices: [{label:'All Classic (35pcs)', price:299}, {label:'3 Flavors (35pcs)', price:399}, {label:'Bonito (35pcs)', price:399}, {label:'Chizu (35pcs)', price:399}, {label:'Flossy (35pcs)', price:399}] },
+    { id: 12, cat: 'party', name: 'Party Bilao (70pcs 14" Bilao)', desc: '70pcs 14" bilao perfect for parties, gatherings & celebrations! Choose All Classic, 2 Flavors, Chiszu, Bonito, or Flossy.', img: 'Bilao.jpg', prices: [{label:'All Classic (70pcs)', price:559}, {label:'2 Flavors (70pcs)', price:759}, {label:'Chiszu (70pcs)', price:759}, {label:'Bonito (70pcs)', price:759}, {label:'Flossy (70pcs)', price:759}] },
 
     // Drinks using Classic.jpg, Cheesecake.jpg, and Signature.jpg
-    { id: 13, cat: 'drinks', name: 'Classic Milktea (Nata)', desc: 'Hokkaido, Salted Karameru, Dark Choco, Oreo, Okinawa, Wintermelon.', img: 'assets/Classic.jpg', prices: [{label:'16oz', price:49}, {label:'22oz', price:59}] },
-    { id: 14, cat: 'drinks', name: 'Cheesecake Milktea', desc: 'Oreo, Dark Cacao, Salted, Okinawa, Wintermelon, Mocha, Matcha, Red Velvet.', img: 'assets/Cheesecake.jpg', prices: [{label:'16oz', price:79}, {label:'22oz', price:89}] },
-    { id: 15, cat: 'drinks', name: 'Signatured Toasted Lava', desc: 'Double burnt cheese flavors.', img: 'assets/Signature.jpg', prices: [{label:'16oz', price:89}, {label:'22oz', price:99}] },
+    { id: 13, cat: 'drinks', name: 'Classic Milktea (Nata)', desc: 'Hokkaido, Salted Karameru, Dark Choco, Oreo, Okinawa, Wintermelon.', img: 'Classic.jpg', prices: [{label:'16oz', price:49}, {label:'22oz', price:59}] },
+    { id: 14, cat: 'drinks', name: 'Cheesecake Milktea', desc: 'Oreo, Dark Cacao, Salted, Okinawa, Wintermelon, Mocha, Matcha, Red Velvet.', img: 'Cheesecake.jpg', prices: [{label:'16oz', price:79}, {label:'22oz', price:89}] },
+    { id: 15, cat: 'drinks', name: 'Signatured Toasted Lava', desc: 'Double burnt cheese flavors.', img: 'Signature.jpg', prices: [{label:'16oz', price:89}, {label:'22oz', price:99}] },
 
     // Add-ons
-    { id: 16, cat: 'addons', name: 'Extra Toppings', desc: 'Add extra Floss, Cheese, or Bonito Flakes to your takoyaki!', img: 'assets/5.jpg', prices: [{label:'Topping 4pcs', price:20}, {label:'Topping 8pcs', price:40}, {label:'Topping 16pcs', price:50}] }
+    { id: 16, cat: 'addons', name: 'Extra Toppings', desc: 'Add extra Floss, Cheese, or Bonito Flakes to your takoyaki!', img: '5.jpg', prices: [{label:'Topping 4pcs', price:20}, {label:'Topping 8pcs', price:40}, {label:'Topping 16pcs', price:50}] }
   ];
 
   let cart = [];
